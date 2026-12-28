@@ -2,7 +2,9 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
+import { useEffect } from "react";
+import { paginaDoPortal } from "./rotas-portal";
+import { BrowserRouter, Navigate, Routes, Route, useLocation } from "react-router-dom";
 import About from "./pages/About";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
@@ -14,11 +16,6 @@ import DataRights from "./pages/DataRights";
 import CookiePolicy from "./pages/CookiePolicy";
 import TermsOfUse from "./pages/TermsOfUse";
 import NotFound from "./pages/NotFound";
-import HomeIndex4 from "./pages/HomeIndex4";
-import PrimeiroImovelV2 from "./pages/PrimeiroImovelV2";
-import UpgradeMoradiaV2 from "./pages/UpgradeMoradiaV2";
-import InvestimentoV2 from "./pages/InvestimentoV2";
-import SellerLandingV2 from "./pages/SellerLandingV2";
 import InteligenciaImobiliaria from "./pages/InteligenciaImobiliaria";
 import InteligenciaMesaDecisao from "./pages/InteligenciaMesaDecisao";
 import InteligenciaImobiliaria3 from "./pages/InteligenciaImobiliaria3";
@@ -31,6 +28,17 @@ import TerceiraInteligencia from "./pages/TerceiraInteligencia";
 
 const queryClient = new QueryClient();
 
+// Ao sair de uma página histórica pelo React Router, carregar a entrada pública
+// no endereço atual, inclusive ao voltar ou avançar no navegador.
+function Destino() {
+  const { pathname } = useLocation();
+  const portal = paginaDoPortal(pathname);
+  useEffect(() => {
+    if (portal) window.location.reload();
+  }, [portal, pathname]);
+  return portal ? null : <NotFound />;
+}
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
@@ -38,12 +46,7 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<HomeIndex4 />} />
           <Route path="/index4" element={<Navigate to="/" replace />} />
-          <Route path="/primeiro-imovel" element={<PrimeiroImovelV2 />} />
-          <Route path="/upgrade-moradia" element={<UpgradeMoradiaV2 />} />
-          <Route path="/investimento" element={<InvestimentoV2 />} />
-          <Route path="/anuncie-seu-imovel" element={<SellerLandingV2 />} />
           <Route path="/inteligencia" element={<InteligenciaImobiliaria />} />
           <Route path="/inteligencia2" element={<InteligenciaMesaDecisao />} />
           <Route path="/inteligencia3" element={<InteligenciaImobiliaria3 />} />
@@ -64,7 +67,7 @@ const App = () => (
           <Route path="/cookies" element={<CookiePolicy />} />
           <Route path="/termos" element={<TermsOfUse />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
+          <Route path="*" element={<Destino />} />
         </Routes>
       </BrowserRouter>
     </TooltipProvider>

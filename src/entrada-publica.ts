@@ -1,57 +1,44 @@
 import { portal } from './paz-assets'
+import { paginaDoPortal } from './rotas-portal'
 
-// Aplicar a revisão institucional na Central é o ato que ativa a nova vitrine.
-// O catálogo Business, o blog, os termos e os caminhos históricos permanecem disponíveis.
-const caminhos = new Set([
-  '/',
-  '/primeiro-imovel',
-  '/upgrade-moradia',
-  '/investimento',
-  '/anuncie-seu-imovel',
-  '/preparar-compra',
-  '/privacidade',
-  '/contato',
-  '/scanner',
-])
-const destino = location.pathname.replace(/\/$/, '') || '/'
-const principal = location.hostname === 'www.pinheiroazul.com.br'
-const memoria = 'paz.portal.ativo'
-const anterior = () => import('./main.tsx')
+const caminho = location.pathname.replace(/\/+$/, '') || '/'
 
-async function iniciar() {
-  if (!principal || !caminhos.has(destino)) return anterior()
+async function usarPortal() {
+  // A publicação da ficha controla os dados e os canais. O visual e os guias
+  // estão disponíveis mesmo antes da primeira aplicação na Central.
+  if (paginaDoPortal(caminho)) return true
+  if (caminho !== '/contato' && caminho !== '/privacidade') return false
   try {
-    const resp = await fetch('/api/public', {
+    const r = await fetch('/api/public', {
       cache: 'no-store',
       credentials: 'omit',
-      signal: AbortSignal.timeout(2800),
+      signal: AbortSignal.timeout(3500),
     })
-    if (!resp.ok) throw Error()
-    const v = await resp.json()
+    if (!r.ok) throw Error()
+    const state = await r.json()
     if (
-      v.operational !== true ||
-      v.simulation !== false ||
-      typeof v.institutionEnabled !== 'boolean'
+      state.operational !== true ||
+      state.simulation !== false ||
+      typeof state.institutionEnabled !== 'boolean'
     )
       throw Error()
-    if (!v.institutionEnabled) {
-      try {
-        localStorage.removeItem(memoria)
-      } catch {}
-      return anterior()
-    }
-    try {
-      localStorage.setItem(memoria, '1')
-    } catch {}
+    // Manter as páginas de atendimento e privacidade existentes até a troca.
+    return state.institutionEnabled
   } catch {
-    // Uma indisponibilidade nunca deve trocar de formulário durante um atendimento em andamento.
-    try {
-      if (localStorage.getItem(memoria) !== '1') return anterior()
-    } catch {
-      return anterior()
-    }
+    // Não redirecionar usuários para outro formulário em caso de indisponibilidade.
+    return true
   }
-  document.documentElement.lang = 'pt-BR'
+}
+
+async function iniciar() {
+  if (!(await usarPortal())) {
+    const fonte = document.createElement('link')
+    fonte.rel = 'stylesheet'
+    fonte.href =
+      'https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&display=swap'
+    document.head.append(fonte)
+    return import('./main.tsx')
+  }
   document.body.style.margin = '0'
   const style = document.createElement('link')
   style.rel = 'stylesheet'
