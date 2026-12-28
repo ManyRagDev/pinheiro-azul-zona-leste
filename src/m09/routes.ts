@@ -11,10 +11,7 @@ const aliases = new Map([
   ['/direitos-lgpd', '/privacidade#direitos'],
   ['/cookies', '/privacidade#navegacao'],
   ['/termos', '/privacidade#uso'],
-  ['/blog', '/#jornadas'],
-  ['/blog/guia-completo-comprar-imovel-zona-leste', '/primeiro-imovel'],
-  ['/blog/melhores-bairros-zona-leste-familias', '/upgrade-moradia'],
-  ['/blog/valorizar-imovel-antes-venda-zona-leste', '/anuncie-seu-imovel'],
+  ['/simulador', '/scanner'],
 ])
 const profiles = new Map([
   ['primeiro_imovel', 'primeiro-imovel'],
@@ -50,5 +47,6 @@ export function contextLink(path: string, journey?: string) {
     if (value) query.set(key, value.slice(0, 100))
   }
   if (journey) query.set('jornada', journey)
-  return path + (query.size ? '?' + query : '')
+  const [base, hash] = path.split('#')
+  return base + (query.size ? '?' + query : '') + (hash ? '#' + hash : '')
 }

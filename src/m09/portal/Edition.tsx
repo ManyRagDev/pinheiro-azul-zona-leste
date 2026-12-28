@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ArrowRight, ArrowDown, ArrowUpRight, MapPin, Compass } from 'lucide-react'
 import { Chart } from './Territory'
 import cover from './arquitetura.webp'
-import meeting from './blog-compra-imovel.webp'
+import meeting from './blog-compra-imovel.jpg'
 type Action = (v: string) => void
 type Features = {
   scanner: boolean
@@ -73,7 +73,7 @@ export function Cover({
               {capture && info.cta
                 ? info.cta
                 : scanner
-                  ? 'Fazer diagnóstico gratuito'
+                  ? 'Simular minha compra'
                   : 'Contar o que procuro'}{' '}
               <ArrowRight size={19} />
             </button>
@@ -368,7 +368,7 @@ export function Method({
                 </button>
                 {scanner && (
                   <button onClick={() => open('scanner')}>
-                    Abrir Scanner <ArrowUpRight size={18} />
+                    Abrir simulador <ArrowUpRight size={18} />
                   </button>
                 )}
               </div>

@@ -96,7 +96,7 @@
   transform: translate(2px, 2px);
   box-shadow: none;
 }
-.pz-head nav button:hover,
+.pz-head nav :is(button, a):hover,
 .pz-actions button + button:hover,
 .pz-public footer a:hover {
   text-decoration: underline;
@@ -508,6 +508,17 @@ body:has(dialog[open]) {
 }
 .pz-form [role='alert'] {
   color: #9f2b13;
+}
+@media (min-width: 901px) and (max-width: 1230px) {
+  .pz-head nav {
+    gap: 14px;
+  }
+  .pz-head nav :is(a, button) {
+    font-size: 13px;
+  }
+  .pz-head > div {
+    gap: 12px;
+  }
 }
 @media (max-width: 1050px) {
   .pz-head nav {

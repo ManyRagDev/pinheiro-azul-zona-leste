@@ -1,5 +1,7 @@
 import { contextLink } from '../routes'
-import { validateParameters, type Parameters } from './parameters'
+import { REFERENCE_CONTEXT, validateParameters, type Parameters } from './parameters'
+import { Blog } from './Blog'
+import { articles, pageInfo } from './articles'
 import Catalog from './Catalog'
 import { Territory } from './Territory'
 import { Cover, Journey, Method } from './Edition'
@@ -21,10 +23,10 @@ import { ScannerForm } from './ScannerForm'
 import { basePlan, formatCurrency as brl, type Plan } from './engine'
 import { type Row } from '../shared'
 import logo from './simbolo.webp'
-import hero from './blog-bairros-familias.webp'
+import hero from './blog-bairros-familias.jpg'
 import couple from './hero-couple.jpg'
-import house from './blog-valorizar-imovel.webp'
-import meeting from './blog-compra-imovel.webp'
+import house from './blog-valorizar-imovel.jpg'
+import meeting from './blog-compra-imovel.jpg'
 import './public.css'
 import { privacyTitle, privacySections, privacyVersion } from './privacy'
 
@@ -65,12 +67,6 @@ const paths = [
     meeting,
   ],
 ]
-function scannerQuery(page?: string[]) {
-  const query = new URLSearchParams(location.search)
-  if (page) query.set('jornada', page[0])
-  else query.delete('jornada')
-  return query.size ? '?' + query : ''
-}
 function attribution() {
   const p = new URLSearchParams(location.search)
   const clean = (key: string) =>
@@ -128,7 +124,9 @@ function Request({
   function clearAttempt() {
     try {
       sessionStorage.removeItem('paz.pending')
-    } catch {}
+    } catch {
+      // O navegador pode bloquear o armazenamento. A chave em memória ainda será renovada.
+    }
     setUncertain(false)
     setError('')
     setKey(crypto.randomUUID())
@@ -197,7 +195,9 @@ function Request({
     try {
       try {
         sessionStorage.setItem('paz.pending', key)
-      } catch {}
+      } catch {
+        // Sem armazenamento, o reenvio com a mesma chave funciona enquanto o formulário está aberto.
+      }
       const response = await fetch('/api/capture', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -484,6 +484,10 @@ function Institution({ data }: { data: PublicData }) {
       >
         Contato
       </a>
+      {data.scannerEnabled && location.pathname !== '/scanner' && (
+        <a href={contextLink('/scanner')}>Simulador</a>
+      )}
+      <a href={contextLink('/blog')}>Blog</a>
       <a href="/privacidade">Privacidade</a>
     </footer>
   )
@@ -528,14 +532,14 @@ function FullScanner({ data, journey }: { data: PublicData; journey?: string[] }
       </header>
       <main className="pz-wrap sc-full">
         <span className="pz-tag">
-          Scanner imobiliário / {journey?.[1] || data.institution?.region || 'Zona Leste'}
+          Simulador imobiliário / {journey?.[1] || data.institution?.region || 'Zona Leste'}
         </span>
         <h1>Quanto cabe no seu plano?</h1>
         <p>
           Veja a entrada, os custos e o impacto das parcelas na sua renda. Simule sem cadastro.{' '}
           {data.captureEnabled
             ? 'Você escolhe se quer compartilhar.'
-            : 'A simulação fica nesta página.'}
+            : 'Os valores ficam só nesta página e não são enviados à equipe.'}
         </p>
         <div className="sc-source">
           {status ? (
@@ -660,7 +664,11 @@ export default function Public() {
       )
         throw Error()
       if (!payload.institutionEnabled) {
-        update(guide)
+        update(
+          payload.scannerMode === 'educational' && payload.scannerEnabled === true
+            ? { ...guide, scannerEnabled: true, parameters: REFERENCE_CONTEXT }
+            : guide,
+        )
         setLoad('')
         return
       }
@@ -694,6 +702,12 @@ export default function Public() {
     return () => window.removeEventListener('pageshow', resumed)
   }, [])
   useEffect(() => {
+    const meta = pageInfo(location.pathname)
+    if (meta) {
+      document.title = meta.title + ' | Pinheiro Azul'
+      document.querySelector('meta[name=description]')?.setAttribute('content', meta.description)
+      return
+    }
     document.title =
       (route === 'contato' ? 'Contato | ' : route === 'privacidade' ? 'Privacidade | ' : '') +
       (data?.institutionEnabled
@@ -710,6 +724,15 @@ export default function Public() {
   }, [data, route])
   const view = data ?? guide
   const journey = paths.find((x) => x[0] === new URLSearchParams(location.search).get('jornada'))
+  const article = articles.find((a) => route === 'blog/' + a.slug)
+  if (route === 'blog' || article)
+    return (
+      <div className="pz-public">
+        <PageHeader data={view} />
+        <Blog article={article} scanner={view.scannerEnabled} />
+        <Institution data={view} />
+      </div>
+    )
   if (route === 'contato')
     return <Contact data={view} journey={journey} load={load} reload={reload} />
   if (route === 'privacidade') return <Privacy data={view} />
@@ -723,6 +746,18 @@ export default function Public() {
         </div>
       )
     if (view.scannerEnabled) return <FullScanner data={view} journey={journey} />
+    if (!data)
+      return (
+        <div className="pz-public">
+          <PageHeader data={view} />
+          <main className="pz-wrap pz-policy">
+            <h1>Não foi possível abrir o simulador.</h1>
+            <button className="pz-sun" onClick={reload}>
+              Tentar novamente
+            </button>
+          </main>
+        </div>
+      )
     return <SearchRedirect target={contextLink('/' + (journey?.[0] || 'preparar-compra'))} />
   }
   if (route && !paths.some((p) => p[0] === route))
@@ -1052,7 +1087,8 @@ function Site({ data, load, reload }: { data: PublicData; load: string; reload: 
             {(available || capture) && (
               <button onClick={seeOffers}>{available ? 'Imóveis' : 'Busca personalizada'}</button>
             )}
-            {scanner && <a href={'/scanner' + scannerQuery(page)}>Scanner</a>}
+            {scanner && <a href={contextLink('/scanner', page?.[0])}>Simulador</a>}
+            <a href={contextLink('/blog')}>Blog</a>
             <button onClick={() => jump('metodo')}>Método P.A.Z.</button>
             <button onClick={() => navigate(paths[3])}>Vender</button>
           </nav>
@@ -1211,8 +1247,10 @@ function Site({ data, load, reload }: { data: PublicData; load: string; reload: 
             <span className="pz-tag">Scanner imobiliário · {intent}</span>
             <h2>Seu diagnóstico</h2>
             <p>
-              Simule sem cadastro. Os valores iniciais são exemplos. Seus valores só serão enviados
-              se você autorizar.
+              Simule sem cadastro. Os valores iniciais são exemplos.{' '}
+              {capture
+                ? 'Seus valores só serão enviados se você autorizar.'
+                : 'Seus valores ficam só nesta página.'}
             </p>
             {offer && <OfferContext offer={offer} />}
             <ScannerForm

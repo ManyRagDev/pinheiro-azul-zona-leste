@@ -9,12 +9,20 @@
   ],
   "rewrites": [
     {
-      "source": "/:pagina(primeiro-imovel|upgrade-moradia|investimento|anuncie-seu-imovel|preparar-compra|scanner|contato|privacidade|contact|privacy|sobre|about|termos|cookies|legal|direitos-lgpd|tratamento-de-dados|index4|blog|inteligencia[2-6]?|[1-3]inteligencia)",
+      "source": "/:pagina(primeiro-imovel|upgrade-moradia|investimento|anuncie-seu-imovel|preparar-compra|contato|privacidade|contact|privacy|sobre|about|termos|cookies|legal|direitos-lgpd|tratamento-de-dados|index4|inteligencia[2-6]?|[1-3]inteligencia)",
       "destination": "/index.html"
     },
     {
+      "source": "/:simulacao(scanner|simulador)",
+      "destination": "/paginas/scanner.html"
+    },
+    {
+      "source": "/blog",
+      "destination": "/paginas/blog.html"
+    },
+    {
       "source": "/blog/:artigo",
-      "destination": "/index.html"
+      "destination": "/paginas/blog/:artigo.html"
     }
   ]
 }

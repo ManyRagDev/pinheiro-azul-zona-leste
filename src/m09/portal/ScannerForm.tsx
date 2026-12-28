@@ -1,4 +1,4 @@
-import type { Parameters } from './parameters'
+import { REFERENCE_CONTEXT, type Parameters } from './parameters'
 import { useState, useRef } from 'react'
 import {
   ArrowRight,
@@ -374,6 +374,7 @@ export function ScannerForm({
     setPlan((old) => ({ ...old, ...p }))
   }
   const payments = plan.payments || []
+  const terms = parameters ?? REFERENCE_CONTEXT
   let s: Simulation | undefined,
     error = ''
   try {
@@ -385,6 +386,33 @@ export function ScannerForm({
     <div className="pz-scan pz-two">
       <section className="sc-input">
         <div className="sc-tag">01 / Informações de compra</div>
+        <details className="sc-method">
+          <summary>
+            Exemplo educativo · SAC em {terms.termMonths} meses · {amount(terms.annualRatePercent)}%
+            a.a. nominais
+          </summary>
+          <p>
+            A primeira parcela estimada soma a amortização mensal do valor financiado e os juros do
+            primeiro mês. Usamos a taxa anual nominal dividida por 12.
+          </p>
+          <p>
+            Para comparar cenários, usamos referências de {amount(terms.downPaymentPercent)}% de
+            entrada, {amount(terms.initialCostPercent)}% do preço para despesas e{' '}
+            {amount(terms.incomeCommitmentPercent)}% da renda para a parcela. São hipóteses de
+            planejamento, sem oferta de crédito.
+          </p>
+          <p>
+            Seguros, tarifas e correção ficam de fora. Confira o custo efetivo total com a
+            instituição financeira.
+          </p>
+          <a
+            href="https://www.caixa.gov.br/Downloads/habitacao-documentos-gerais/passos_indexadores_amortizacao.pdf#page=3"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Como funciona o SAC (CAIXA, PDF)
+          </a>
+        </details>
         {(
           [
             ['propertyValue', 'Preço do imóvel'],

@@ -69,6 +69,29 @@ function upstream(config, path, body, identity) {
     req.end(body)
   })
 }
+// Antes da publicação da ficha só há conteúdo editorial e cálculo local.
+// Uma ficha publicada passa a controlar o Scanner, inclusive seu desligamento.
+export function portalConfig(data) {
+  if (
+    data.operational !== true ||
+    data.simulation !== false ||
+    typeof data.institutionEnabled !== 'boolean' ||
+    !Array.isArray(data.offers)
+  )
+    throw Error('Configuração indisponível')
+  if (data.institutionEnabled) return data
+  return {
+    operational: true,
+    simulation: false,
+    institutionEnabled: false,
+    captureEnabled: false,
+    catalogEnabled: false,
+    scannerEnabled: true,
+    scannerMode: 'educational',
+    offers: [],
+  }
+}
+
 export async function bridge(req, route) {
   try {
     const u = new URL(req.url)
@@ -107,22 +130,8 @@ export async function bridge(req, route) {
       return reject(404)
     if (!brand && payload.type !== 'application/json') return reject(503)
     if (route === 'public') {
-      const data = JSON.parse(payload.data.toString('utf8'))
-      if (data.operational !== true || data.simulation !== false || !Array.isArray(data.offers))
-        return reject(503)
-      if (!data.institutionEnabled)
-        return Response.json(
-          {
-            operational: true,
-            simulation: false,
-            institutionEnabled: false,
-            captureEnabled: false,
-            catalogEnabled: false,
-            scannerEnabled: false,
-            offers: [],
-          },
-          { headers },
-        )
+      if (payload.status !== 200) return reject(503)
+      return Response.json(portalConfig(JSON.parse(payload.data.toString('utf8'))), { headers })
     }
     return new Response(payload.data, {
       status: payload.status,
