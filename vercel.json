@@ -1,39 +1,19 @@
 {
-  "functions": {
-    "api/mini-relatorio.ts": {
-      "maxDuration": 10
-    }
-  },
+  "trailingSlash": false,
   "redirects": [
     {
-      "source": "/casa-:path*",
-      "destination": "https://business.pinheiroazul.com.br/casa-:path*",
-      "permanent": true
-    },
-    {
-      "source": "/apartamento-:path*",
-      "destination": "https://business.pinheiroazul.com.br/apartamento-:path*",
-      "permanent": true
-    },
-    {
-      "source": "/sobrado-:path*",
-      "destination": "https://business.pinheiroazul.com.br/sobrado-:path*",
-      "permanent": true
-    },
-    {
-      "source": "/studio-:path*",
-      "destination": "https://business.pinheiroazul.com.br/studio-:path*",
-      "permanent": true
-    },
-    {
-      "source": "/sala-:path*",
-      "destination": "https://business.pinheiroazul.com.br/sala-:path*",
+      "source": "/:imovel(casa-[^/]+|apartamento-[^/]+|sobrado-[^/]+|studio-[^/]+|sala-[^/]+)",
+      "destination": "https://business.pinheiroazul.com.br/:imovel",
       "permanent": true
     }
   ],
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/:pagina(primeiro-imovel|upgrade-moradia|investimento|anuncie-seu-imovel|preparar-compra|scanner|contato|privacidade|contact|privacy|sobre|about|termos|cookies|legal|direitos-lgpd|tratamento-de-dados|index4|blog|inteligencia[2-6]?|[1-3]inteligencia)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/blog/:artigo",
       "destination": "/index.html"
     }
   ]

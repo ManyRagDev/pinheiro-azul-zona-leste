@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "dev:full": "npx vercel dev",
-    "build": "vite build",
+    "build": "tsc -p tsconfig.portal.json && vite build && node tests/portal.mjs",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "test:inteligencia": "node --experimental-strip-types --test src/lib/inteligenciaScenario.test.ts",
